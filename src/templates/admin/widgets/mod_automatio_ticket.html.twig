@@ -1,0 +1,50 @@
+{% set panel = admin ? admin.automatio_panel : null %}
+{% if panel %}
+{% set labels = {
+    research: 'Ask a question'|trans,
+    check: 'Check a text'|trans,
+    read: 'Read a page'|trans,
+    researchHint: 'For example: how do I point a domain at Google Workspace, and which records does it need? The agent sees only what you write here.'|trans,
+    checkHint: 'Paste the text whose statements should be checked, for example your answer to the client.'|trans,
+    readHint: 'https://example.com/page',
+    start: 'Ask'|trans,
+    starting: 'Sending the question'|trans,
+    working: 'The agent is working. This can take a few minutes. You can leave this page and come back.'|trans,
+    reading: 'Reading the page'|trans,
+    lost: 'The connection was lost. The task keeps running.'|trans,
+    again: 'Try again'|trans,
+    copy: 'Copy'|trans,
+    copied: 'Copied'|trans,
+    save: 'Save as internal note'|trans,
+    saving: 'Saving'|trans,
+    fresh: 'New question'|trans,
+    credits: 'credits used'|trans,
+    note: 'Written by an AI agent. Check it before you use it.'|trans
+} %}
+<div class="card mt-3" id="automatio-panel">
+    <div class="card-header d-flex flex-wrap justify-content-between gap-2">
+        <div>
+            <h3 class="card-title">{{ 'Ask Automatio'|trans }}</h3>
+            <p class="card-subtitle">{{ 'An AI agent opens real web pages and answers with the addresses it used.'|trans }}</p>
+        </div>
+        {% if panel.ready and panel.subject %}
+            <button type="button" class="automatio-desk__button" data-automatio-take="{{ panel.subject }}" title="{{ panel.subject }}">{{ 'Add the subject'|trans }}</button>
+        {% endif %}
+    </div>
+    <div class="card-body">
+        {% if panel.ready %}
+            <link rel="stylesheet" href="{{ 'desk.css'|mod_asset_url('automatio') }}?v=1.0.0">
+            <div data-automatio-desk data-url="{{ 'automatio/ask'|api_url }}" data-json="1" data-draft="{{ panel.may_note ? '1' : '0' }}"
+                data-fields="{{ { ticket_id: panel.id }|json_encode }}" data-headers="{{ { 'X-CSRF-TOKEN': CSRFToken }|json_encode }}" data-labels="{{ labels|json_encode }}"></div>
+            <script src="{{ 'desk.js'|mod_asset_url('automatio') }}?v=1.0.0" defer></script>
+        {% else %}
+            <strong>{{ 'An API key is missing.'|trans }}</strong>
+            {% if panel.may_set_up %}
+                <a href="{{ 'extension/settings/automatio'|url }}">{{ 'Set it up'|trans }}</a>
+            {% else %}
+                {{ 'Ask an administrator to add it in the settings of the extension.'|trans }}
+            {% endif %}
+        {% endif %}
+    </div>
+</div>
+{% endif %}

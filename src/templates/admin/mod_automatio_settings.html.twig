@@ -1,0 +1,39 @@
+{% extends request.ajax ? 'layout_blank.html.twig' : 'layout_default.html.twig' %}
+
+{% block meta_title %}Automatio{% endblock %}
+
+{% set active_menu = 'system' %}
+
+{% block content %}
+{% set stored = admin.automatio_key_exists %}
+<div class="card">
+    <div class="card-header">
+        <div>
+            <h3 class="card-title">Automatio</h3>
+            <p class="card-subtitle">{{ 'An AI agent that opens real web pages, beside every support ticket.'|trans }}</p>
+        </div>
+    </div>
+    <form method="post" action="{{ 'automatio/key_save'|api_url }}" autocomplete="off" {{ fb_api_form({ reload: true }) }}>
+        <div class="card-body">
+            <p>
+                {{ 'Make a key in Automatio: tick "Agent runs", limit it to "Web & SEO" and "Browser", and set a spend budget. An account is free to start with 1,000 credits, no card.'|trans }}
+                <a href="https://automatio.ai/integrations?tab=api-keys" target="_blank" rel="noopener">{{ 'Make a key'|trans }}</a>
+            </p>
+            {% if stored %}
+                <div class="alert alert-success" role="status">{{ 'A key is stored, encrypted. It is never shown again. Type a new one to replace it.'|trans }}</div>
+            {% endif %}
+            <label class="form-label" for="automatio-key">{{ 'API key'|trans }}</label>
+            <input class="form-control" id="automatio-key" name="api_key" type="text" autocomplete="off" spellcheck="false" placeholder="aut_..." required>
+            <p class="text-secondary mt-3 mb-0">
+                {{ 'Staff with the permission "Ask Automatio" work with this key and its credits. Only what a person writes in the panel is sent to Automatio, not the ticket.'|trans }}
+            </p>
+        </div>
+        <div class="card-footer d-flex gap-2">
+            <button class="btn btn-primary" type="submit">{{ 'Check and save'|trans }}</button>
+            {% if stored %}
+                <a class="btn" href="{{ 'automatio/key_remove'|api_url }}" {{ fb_api_link({ modal: { type: 'confirm', title: 'Remove the key?'|trans }, reload: true }) }}>{{ 'Remove the key'|trans }}</a>
+            {% endif %}
+        </div>
+    </form>
+</div>
+{% endblock %}

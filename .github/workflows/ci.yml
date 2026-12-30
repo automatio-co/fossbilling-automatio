@@ -1,0 +1,51 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  fossbilling:
+    name: FOSSBilling 0.8.9 on PHP ${{ matrix.php }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ["8.3", "8.4"]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          path: extension
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: pdo_mysql, mbstring, gd, curl, zip, intl, bcmath, openssl, dom, xml
+          ini-values: display_errors=0, log_errors=1, max_execution_time=300
+      - name: The text of a note
+        run: php extension/tests/text.php
+      - name: Set up FOSSBilling
+        run: |
+          sudo systemctl start mysql
+          mysql -uroot -proot -e "CREATE DATABASE fossbilling CHARACTER SET utf8mb4"
+          curl -fsSL --retry 3 -o fossbilling.zip https://github.com/FOSSBilling/FOSSBilling/releases/download/0.8.9/FOSSBilling-0.8.9.zip
+          mkdir site && unzip -q fossbilling.zip -d site
+          zip=$(php extension/build.php)
+          (node extension/tests/fake-api.mjs > api.log 2>&1 &)
+          (cd site && AUTOMATIO_BASE_URL=http://127.0.0.1:8099/api/v1 PHP_CLI_SERVER_WORKERS=4 php -S 127.0.0.1:8021 -t . ../extension/tests/router.php > ../serve.log 2>&1 &)
+          sleep 2
+          extension/tests/install.sh http://127.0.0.1:8021 127.0.0.1 3306 root root fossbilling
+          unzip -q "$zip" -d site/modules/Automatio
+      - name: The module in a real browser
+        run: |
+          mkdir browser && cp extension/tests/browser.mjs browser && cd browser
+          npm init -y > /dev/null && npm install playwright@1 && npx playwright install --with-deps chromium
+          node browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shots-${{ matrix.php }}
+          path: |
+            browser/shots
+            serve.log
+            site/data/log

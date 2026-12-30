@@ -1,0 +1,18 @@
+{
+  "manifest_version": 1,
+  "id": "automatio",
+  "type": "module",
+  "name": "Automatio",
+  "version": "1.0.0",
+  "description": "Ask an AI agent beside a support ticket. It opens real web pages, answers with the addresses it used, and the answer can be kept as an internal note.",
+  "author": {
+    "name": "Automatio",
+    "url": "https://automatio.ai"
+  },
+  "license": "MIT",
+  "homepage_url": "https://github.com/automatio-co/fossbilling-automatio",
+  "requires": {
+    "fossbilling": ">=0.8.9",
+    "php": ">=8.3"
+  }
+}
